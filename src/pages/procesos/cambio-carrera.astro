@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import ProcessAssistant from "../../components/ProcessAssistant.astro";
+import AuthGate from "../../components/AuthGate.astro";
+import AlumnoDatosBanner from "../../components/AlumnoDatosBanner.astro";
+---
+
+<BaseLayout title="Cambio de Carrera | Tramites ULS">
+  <SiteHeader />
+  <AuthGate loginRedirect="/procesos/cambio-carrera">
+    <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <AlumnoDatosBanner />
+      <h1 class="text-3xl font-semibold text-slate-900">Cambio de carrera</h1>
+      <p class="mt-2 text-sm text-slate-600">Seguimiento por etapas con tiempos estimados.</p>
+
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
+        <ol class="space-y-3">
+          <li class="rounded-xl border border-sky-300 bg-sky-50 p-3 text-sm text-slate-800">
+            1. Solicitud enviada
+          </li>
+          <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            2. Revision por Decanato
+          </li>
+          <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            3. Esperando firma
+          </li>
+          <li class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            4. Resultado disponible
+          </li>
+        </ol>
+      </section>
+      <ProcessAssistant
+        processName="Cambio de carrera"
+        questions={[
+          "Que requisitos pide Decanato?",
+          "Cuanto tarda cada etapa del proceso?",
+          "Puedo dar seguimiento a mi solicitud?",
+        ]}
+      />
+      <p class="mt-6 text-sm text-slate-500">
+        <a href="/procesos" class="text-sky-700 hover:text-sky-600">← Todos los procesos</a>
+      </p>
+    </main>
+  </AuthGate>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import ProcessAssistant from "../../components/ProcessAssistant.astro";
+import AuthGate from "../../components/AuthGate.astro";
+import AlumnoDatosBanner from "../../components/AlumnoDatosBanner.astro";
+---
+
+<BaseLayout title="Retiro de Asignatura | Tramites ULS">
+  <SiteHeader />
+  <AuthGate loginRedirect="/procesos/retiro-asignatura">
+    <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <AlumnoDatosBanner />
+      <h1 class="text-3xl font-semibold text-slate-900">Retiro de asignatura</h1>
+      <p class="mt-2 text-sm text-slate-600">Simula el impacto academico antes de enviar la solicitud.</p>
+
+      <section class="mt-6 grid gap-4 sm:grid-cols-2">
+        <article class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
+          <p class="text-sm font-semibold text-slate-900">Estado actual</p>
+          <p class="mt-2 text-sm text-slate-600">CUM actual: 7.50</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
+          <p class="text-sm font-semibold text-slate-900">Simulacion</p>
+          <p class="mt-2 text-sm text-slate-600">CUM proyectado: 7.63</p>
+        </article>
+      </section>
+      <ProcessAssistant
+        processName="Retiro de asignatura"
+        questions={[
+          "Como impacta este retiro en mi CUM?",
+          "Que prerrequisitos me bloquearia?",
+          "Hasta cuando puedo hacer el retiro?",
+        ]}
+      />
+      <p class="mt-6 text-sm text-slate-500">
+        <a href="/procesos" class="text-sky-700 hover:text-sky-600">← Todos los procesos</a>
+      </p>
+    </main>
+  </AuthGate>
+  <SiteFooter />
+</BaseLayout>

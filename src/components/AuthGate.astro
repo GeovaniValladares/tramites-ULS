@@ -1,0 +1,38 @@
+---
+/**
+ * Contenido visible solo con sesión Firebase. Si no hay usuario, redirige a /login?redirect=...
+ */
+interface Props {
+  loginRedirect?: string;
+}
+const loginRedirect = Astro.props.loginRedirect ?? Astro.url.pathname;
+---
+
+<div class="auth-gate-root" data-login-redirect={loginRedirect}>
+  <div class="auth-gate-status mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+    <p class="text-sm font-medium text-slate-700">Comprobando tu sesión…</p>
+    <p class="mt-2 text-xs text-slate-500">Si no has iniciado sesión, te redirigiremos al acceso.</p>
+  </div>
+  <div class="auth-gate-body hidden">
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { onAuthStateChanged } from "firebase/auth";
+  import { auth } from "../lib/firebase";
+
+  const root = document.querySelector(".auth-gate-root");
+  const statusBox = root?.querySelector(".auth-gate-status");
+  const bodyEl = root?.querySelector(".auth-gate-body");
+  const path = root?.getAttribute("data-login-redirect") || "/procesos";
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.replace(`/login?redirect=${encodeURIComponent(path)}`);
+      return;
+    }
+    statusBox?.classList.add("hidden");
+    bodyEl?.classList.remove("hidden");
+  });
+</script>

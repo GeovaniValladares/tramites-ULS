@@ -1,0 +1,85 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Verificar correo | Tramites ULS">
+  <SiteHeader />
+  <main class="mx-auto max-w-lg px-4 py-14">
+    <h1 class="text-2xl font-semibold text-slate-900">Verifica tu correo</h1>
+    <p class="mt-2 text-sm text-slate-600">
+      Revisa tu bandeja (y spam). El enlace viene de Firebase Authentication. Cuando hayas hecho clic en el correo, pulsa «Ya verifiqué».
+    </p>
+    <p id="verif-estado" class="mt-4 text-sm font-medium text-slate-800"></p>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <button
+        type="button"
+        id="btn-recargar"
+        class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500"
+      >
+        Ya verifiqué, comprobar
+      </button>
+      <button
+        type="button"
+        id="btn-reenviar"
+        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+      >
+        Reenviar correo
+      </button>
+    </div>
+    <p class="mt-8 text-sm text-slate-600">
+      <a href="/login" class="font-semibold text-sky-700 hover:text-sky-600">Ir al inicio de sesión</a>
+    </p>
+  </main>
+  <SiteFooter />
+
+  <script>
+    import { reload } from "firebase/auth";
+    import { reenviarVerificacionCorreo } from "../lib/auth-helpers";
+    import { auth } from "../lib/firebase";
+
+    const estado = document.getElementById("verif-estado");
+
+    function setMsg(text: string) {
+      if (estado) estado.textContent = text;
+    }
+
+    if (!auth.currentUser) {
+      setMsg("No hay sesión. Inicia sesión o regístrate primero.");
+    } else if (auth.currentUser.emailVerified) {
+      setMsg("Tu correo ya está verificado. Puedes ir al panel desde el inicio de sesión.");
+    } else {
+      setMsg(`Sesión: ${auth.currentUser.email ?? ""} — aún pendiente de verificación.`);
+    }
+
+    document.getElementById("btn-recargar")?.addEventListener("click", async () => {
+      const u = auth.currentUser;
+      if (!u) {
+        window.location.href = "/login";
+        return;
+      }
+      await reload(u);
+      if (auth.currentUser?.emailVerified) {
+        setMsg("¡Verificado! Redirigiendo al login…");
+        window.location.href = "/login";
+      } else {
+        setMsg("Aún no consta la verificación. Abre el enlace del correo y vuelve a intentar.");
+      }
+    });
+
+    document.getElementById("btn-reenviar")?.addEventListener("click", async () => {
+      const u = auth.currentUser;
+      if (!u) {
+        window.location.href = "/login";
+        return;
+      }
+      try {
+        await reenviarVerificacionCorreo(u);
+        setMsg("Te hemos enviado otro correo de verificación.");
+      } catch {
+        setMsg("No se pudo reenviar. Intenta más tarde.");
+      }
+    });
+  </script>
+</BaseLayout>

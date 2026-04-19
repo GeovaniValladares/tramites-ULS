@@ -1,0 +1,191 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import AuthPageShell from "../components/AuthPageShell.astro";
+
+const rawRedirect = Astro.url.searchParams.get("redirect");
+const safeRedirect =
+  rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : null;
+const registroHref = safeRedirect
+  ? `/registro?redirect=${encodeURIComponent(safeRedirect)}`
+  : "/registro";
+---
+
+<BaseLayout title="Iniciar sesión | Tramites ULS">
+  <SiteHeader />
+  <main>
+    <AuthPageShell title="Bienvenido">
+      <div class="space-y-5">
+        <p id="login-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"></p>
+        <button
+          type="button"
+          id="btn-google-login"
+          class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="h-5 w-5 shrink-0" aria-hidden="true">
+            <path
+              fill="#FFC107"
+              d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+            ></path>
+            <path
+              fill="#FF3D00"
+              d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
+            ></path>
+            <path
+              fill="#4CAF50"
+              d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
+            ></path>
+            <path
+              fill="#1976D2"
+              d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
+            ></path>
+          </svg>
+          Iniciar sesión con Google
+        </button>
+        <p class="text-center text-xs text-slate-500">
+          Irás a Google en esta misma pestaña. Si una extensión bloquea Firebase, verás un mensaje en rojo arriba.
+        </p>
+
+        <div class="relative py-1">
+          <div class="absolute inset-0 flex items-center" aria-hidden="true">
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+          <div class="relative flex justify-center text-xs font-medium uppercase tracking-wider">
+            <span class="bg-white px-3 text-slate-500">o con correo</span>
+          </div>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="email" class="block text-sm font-medium text-slate-700">Correo</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              required
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+            />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-slate-700">Contraseña</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-sky-600 to-sky-500 py-3 text-sm font-semibold text-white shadow-md shadow-sky-600/25 transition hover:from-sky-500 hover:to-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/50"
+          >
+            Entrar con correo
+          </button>
+        </form>
+
+        <p class="text-center text-sm text-slate-600">
+          ¿No tienes cuenta?
+          <a href={registroHref} class="font-semibold text-sky-700 hover:text-sky-600">Crear cuenta</a>
+        </p>
+        <p class="text-center text-xs text-slate-500">
+          <a href="/verificar-correo" class="hover:text-slate-800">¿No recibiste el correo de verificación?</a>
+        </p>
+        <p class="text-center text-xs text-slate-500">
+          <a href="/" class="hover:text-slate-800">Inicio</a>
+        </p>
+      </div>
+    </AuthPageShell>
+  </main>
+  <SiteFooter />
+
+  <script>
+    import type { User } from "firebase/auth";
+    import {
+      completarGoogleRedirect,
+      esperarAuthEstable,
+      iniciarSesion,
+      iniciarSesionConGoogle,
+      mensajeErrorAuth,
+      obtenerPerfilTrasLogin,
+      requiereVerificarCorreo,
+    } from "../lib/auth-helpers";
+    import { auth } from "../lib/firebase";
+    import { getFirebaseAnalytics } from "../lib/firebase-analytics";
+    import { defaultPanelAfterLogin, getSafeRedirect } from "../lib/redirect";
+
+    const form = document.getElementById("login-form");
+    const errEl = document.getElementById("login-error");
+    const btnGoogle = document.getElementById("btn-google-login");
+
+    void getFirebaseAnalytics();
+
+    async function redirigirTrasAuth(userFromAuth?: User | null) {
+      await esperarAuthEstable(auth);
+      const user = userFromAuth ?? auth.currentUser;
+      if (!user) {
+        errEl?.classList.remove("hidden");
+        if (errEl) errEl.textContent = "No hay sesión activa. Intenta de nuevo.";
+        return;
+      }
+      if (requiereVerificarCorreo(user)) {
+        window.location.href = "/verificar-correo";
+        return;
+      }
+      const res = await obtenerPerfilTrasLogin(user.uid);
+      if (!res.ok) {
+        errEl?.classList.remove("hidden");
+        if (errEl) errEl.textContent = res.mensaje;
+        return;
+      }
+      const next = getSafeRedirect(window.location.search) ?? defaultPanelAfterLogin(res.perfil.rol);
+      window.location.href = next;
+    }
+
+    (async () => {
+      try {
+        const user = await completarGoogleRedirect();
+        if (user) await redirigirTrasAuth(user);
+      } catch (err) {
+        errEl?.classList.remove("hidden");
+        if (errEl) errEl.textContent = err instanceof Error ? err.message : mensajeErrorAuth(err);
+      }
+    })();
+
+    btnGoogle?.addEventListener("click", async () => {
+      errEl?.classList.add("hidden");
+      if (btnGoogle) {
+        btnGoogle.setAttribute("disabled", "true");
+        btnGoogle.classList.add("opacity-70");
+      }
+      try {
+        await iniciarSesionConGoogle();
+      } catch (err) {
+        errEl?.classList.remove("hidden");
+        if (errEl) errEl.textContent = mensajeErrorAuth(err);
+        if (btnGoogle) {
+          btnGoogle.removeAttribute("disabled");
+          btnGoogle.classList.remove("opacity-70");
+        }
+      }
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errEl?.classList.add("hidden");
+      const emailInput = document.querySelector("#email");
+      const passInput = document.querySelector("#password");
+      if (!(emailInput instanceof HTMLInputElement) || !(passInput instanceof HTMLInputElement)) return;
+      try {
+        const user = await iniciarSesion(emailInput.value, passInput.value);
+        await redirigirTrasAuth(user);
+      } catch (err) {
+        errEl?.classList.remove("hidden");
+        if (errEl) errEl.textContent = mensajeErrorAuth(err);
+      }
+    });
+  </script>
+</BaseLayout>

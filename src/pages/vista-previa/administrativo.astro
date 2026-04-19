@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Panel administrativo | Trámites ULS">
+  <SiteHeader />
+  <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Registro académico — operaciones</p>
+    <h1 class="mt-2 text-3xl font-semibold text-slate-900">Carlos Alberto Méndez Rivas</h1>
+    <p class="mt-1 text-sm text-slate-600">Ventanilla de trámites · Facultad de ingeniería y arquitectura</p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pendientes</p>
+        <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-900">18</p>
+        <p class="mt-1 text-xs text-slate-500">Solicitudes por asignar</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">En revisión</p>
+        <p class="mt-2 text-3xl font-semibold tabular-nums text-sky-700">42</p>
+        <p class="mt-1 text-xs text-slate-500">Promedio respuesta: 2,4 días hábiles</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cerradas (mes)</p>
+        <p class="mt-2 text-3xl font-semibold tabular-nums text-emerald-700">156</p>
+        <p class="mt-1 text-xs text-slate-500">Marzo 2026</p>
+      </div>
+    </div>
+
+    <section class="mt-10">
+      <h2 class="text-lg font-semibold text-slate-900">Bandeja prioritaria</h2>
+      <p class="mt-1 text-sm text-slate-600">Ordenadas por fecha de ingreso institucional.</p>
+      <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <tr>
+              <th class="px-4 py-3">Expediente</th>
+              <th class="px-4 py-3">Estudiante</th>
+              <th class="px-4 py-3">Trámite</th>
+              <th class="px-4 py-3">Facultad</th>
+              <th class="px-4 py-3">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-4 py-3 font-mono">EXP-2026-01502</td>
+              <td class="px-4 py-3">Rodrigo Peña Mejía</td>
+              <td class="px-4 py-3">Cambio de carrera</td>
+              <td class="px-4 py-3">FIA</td>
+              <td class="px-4 py-3"><span class="text-sky-700">Abrir</span></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono">EXP-2026-01488</td>
+              <td class="px-4 py-3">Sofía Linares Cruz</td>
+              <td class="px-4 py-3">Socioeconómico</td>
+              <td class="px-4 py-3">FCJS</td>
+              <td class="px-4 py-3"><span class="text-sky-700">Abrir</span></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono">EXP-2026-01471</td>
+              <td class="px-4 py-3">María Elena Vásquez</td>
+              <td class="px-4 py-3">Solvencia única</td>
+              <td class="px-4 py-3">FIA</td>
+              <td class="px-4 py-3"><span class="text-sky-700">Abrir</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="mt-10 text-sm text-slate-500">
+      <a href="/" class="font-medium text-sky-700 hover:text-sky-600">← Volver al inicio</a>
+    </p>
+  </main>
+  <SiteFooter />
+</BaseLayout>

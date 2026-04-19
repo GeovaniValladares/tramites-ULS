@@ -1,0 +1,103 @@
+---
+import ulsLogo from "../assets/uls-logo.png";
+
+const links = [
+  { href: "/", label: "Inicio" },
+  { href: "/#faq", label: "Dudas" },
+  { href: "/procesos", label: "Procesos" },
+];
+---
+
+<header class="sticky top-0 z-40 shrink-0 border-b border-slate-200/90 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <a href="/" class="flex items-center gap-3">
+      <img src={ulsLogo.src} alt="Logo ULS" class="h-10 w-auto rounded-md border border-slate-200 bg-white p-1" />
+      <span class="text-sm font-semibold tracking-[0.12em] text-slate-900 uppercase">Tramites ULS</span>
+    </a>
+    <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {
+          links.map((link) => (
+            <a
+              href={link.href}
+              class="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-700 transition hover:border-sky-500 hover:text-sky-700"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+      <div
+        id="auth-bar"
+        class="flex min-h-[2.5rem] shrink-0 items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3"
+      >
+        <!-- Visible sin JavaScript; el script sustituye el contenido cuando Firebase responde -->
+        <a
+          href="/login?redirect=/procesos"
+          class="group inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold tracking-tight text-white shadow-lg shadow-slate-900/20 ring-1 ring-slate-950/10 transition hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:px-5"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="h-4 w-4 shrink-0 opacity-95"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z"
+              clip-rule="evenodd"></path>
+          </svg>
+          <span>Iniciar sesión</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  import type { User } from "firebase/auth";
+  import { onAuthStateChanged } from "firebase/auth";
+  import { auth } from "../lib/firebase";
+  import { cerrarSesion, obtenerPerfil } from "../lib/auth-helpers";
+  import { defaultPanelAfterLogin } from "../lib/redirect";
+
+  const authBar = document.getElementById("auth-bar");
+  if (!authBar) throw new Error("auth-bar missing");
+
+  const iconLock = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4 shrink-0 opacity-95" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clip-rule="evenodd" /></svg>`;
+  const linkEntrar = `<a href="/login?redirect=/procesos" class="group inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold tracking-tight text-white shadow-lg shadow-slate-900/20 ring-1 ring-slate-950/10 transition hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:px-5">${iconLock}<span>Iniciar sesión</span></a>`;
+  const linkRegistro = `<a href="/registro" class="rounded-full border border-amber-600 bg-white px-3 py-2 text-xs font-semibold text-amber-900 shadow-sm hover:bg-amber-50 sm:text-sm">Completar perfil</a>`;
+
+  function bindLogout() {
+    document.getElementById("hdr-logout")?.addEventListener("click", async () => {
+      await cerrarSesion();
+      window.location.href = "/";
+    });
+  }
+
+  function renderLoggedIn(el: HTMLElement, panelHref: string) {
+    el.innerHTML = `
+      <a href="${panelHref}" class="inline-flex items-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800">Mi panel</a>
+      <button type="button" id="hdr-logout" class="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Salir</button>
+    `;
+    bindLogout();
+  }
+
+  try {
+    onAuthStateChanged(auth, async (user: User | null) => {
+      if (!user) {
+        authBar.innerHTML = linkEntrar;
+        return;
+      }
+      const perfil = await obtenerPerfil(user.uid);
+      if (!perfil) {
+        authBar.innerHTML = linkRegistro;
+        return;
+      }
+      renderLoggedIn(authBar, defaultPanelAfterLogin(perfil.rol));
+    });
+  } catch {
+    /* Si Firebase no carga, permanece el enlace estático del HTML */
+  }
+</script>

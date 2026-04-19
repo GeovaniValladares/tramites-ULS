@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import ProcessAssistant from "../../components/ProcessAssistant.astro";
+import AuthGate from "../../components/AuthGate.astro";
+import AlumnoDatosBanner from "../../components/AlumnoDatosBanner.astro";
+---
+
+<BaseLayout title="Solvencia Unica | Tramites ULS">
+  <SiteHeader />
+  <AuthGate loginRedirect="/procesos/solvencia-unica">
+    <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <AlumnoDatosBanner />
+      <h1 class="text-3xl font-semibold text-slate-900">Solvencia unica automatizada</h1>
+      <p class="mt-2 text-sm text-slate-600">
+        Verificacion en tiempo real de Biblioteca, Administracion y Facultad.
+      </p>
+
+      <section class="mt-6 grid gap-3 sm:grid-cols-3">
+        <article class="rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+          <p class="text-sm font-semibold text-emerald-800">Biblioteca</p>
+          <p class="mt-1 text-sm text-emerald-900">En verde</p>
+        </article>
+        <article class="rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+          <p class="text-sm font-semibold text-emerald-800">Administracion</p>
+          <p class="mt-1 text-sm text-emerald-900">En verde</p>
+        </article>
+        <article class="rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+          <p class="text-sm font-semibold text-emerald-800">Facultad</p>
+          <p class="mt-1 text-sm text-emerald-900">En verde</p>
+        </article>
+      </section>
+      <ProcessAssistant
+        processName="Solvencia unica"
+        questions={[
+          "Que valida cada unidad antes de aprobar?",
+          "Cuanto tarda en generarse el PDF?",
+          "Que hago si una validacion sale en rojo?",
+        ]}
+      />
+      <p class="mt-6 text-sm text-slate-500">
+        <a href="/procesos" class="text-sky-700 hover:text-sky-600">← Todos los procesos</a>
+      </p>
+    </main>
+  </AuthGate>
+  <SiteFooter />
+</BaseLayout>

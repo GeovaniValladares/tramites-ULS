@@ -1,0 +1,158 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Mis datos | Tramites ULS">
+  <SiteHeader />
+  <main class="mx-auto w-full max-w-lg px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Perfil estudiante</p>
+    <h1 class="mt-2 text-2xl font-semibold text-slate-900">Datos académicos</h1>
+    <p class="mt-2 text-sm text-slate-600">
+      Los usaremos para identificarte en solicitudes y trámites. Puedes actualizarlos cuando cambien.
+    </p>
+
+    <form id="datos-form" class="mt-8 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div>
+        <label for="cum" class="block text-sm font-medium text-slate-700">CUM</label>
+        <input
+          id="cum"
+          name="cum"
+          type="text"
+          required
+          autocomplete="off"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500"
+          placeholder="Ej. 8.45"
+        />
+      </div>
+      <div>
+        <label for="carnet" class="block text-sm font-medium text-slate-700">Carné / expediente</label>
+        <input
+          id="carnet"
+          name="carnet"
+          type="text"
+          required
+          autocomplete="off"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500"
+        />
+      </div>
+      <div>
+        <label for="carrera" class="block text-sm font-medium text-slate-700">Carrera</label>
+        <input
+          id="carrera"
+          name="carrera"
+          type="text"
+          required
+          autocomplete="organization-title"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500"
+        />
+      </div>
+      <div>
+        <label for="telefono" class="block text-sm font-medium text-slate-700">Teléfono</label>
+        <input
+          id="telefono"
+          name="telefono"
+          type="tel"
+          required
+          autocomplete="tel"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500"
+        />
+      </div>
+      <p id="datos-msg" class="hidden text-sm text-emerald-700"></p>
+      <p id="datos-error" class="hidden text-sm text-red-600"></p>
+      <button
+        type="submit"
+        class="w-full rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500"
+      >
+        Guardar datos
+      </button>
+    </form>
+
+    <p class="mt-6 text-sm text-slate-600">
+      <a href="/alumno" class="font-medium text-sky-700 hover:text-sky-600">← Volver al panel</a>
+      ·
+      <a href="/procesos" class="font-medium text-sky-700 hover:text-sky-600">Ir a procesos</a>
+    </p>
+  </main>
+  <SiteFooter />
+
+  <script>
+    import { onAuthStateChanged } from "firebase/auth";
+    import { auth } from "../../lib/firebase";
+    import { actualizarDatosPersonales, obtenerPerfil, requiereVerificarCorreo } from "../../lib/auth-helpers";
+    import { defaultPanelAfterLogin } from "../../lib/redirect";
+
+    const form = document.getElementById("datos-form");
+    const msgEl = document.getElementById("datos-msg");
+    const errEl = document.getElementById("datos-error");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/login?redirect=/alumno/datos";
+        return;
+      }
+      if (requiereVerificarCorreo(user)) {
+        window.location.href = "/verificar-correo";
+        return;
+      }
+      const perfil = await obtenerPerfil(user.uid);
+      if (!perfil) {
+        window.location.href = "/registro";
+        return;
+      }
+      if (perfil.rol !== "alumno") {
+        window.location.href = defaultPanelAfterLogin(perfil.rol);
+        return;
+      }
+      const cum = document.querySelector("#cum");
+      const carnet = document.querySelector("#carnet");
+      const carrera = document.querySelector("#carrera");
+      const telefono = document.querySelector("#telefono");
+      if (
+        cum instanceof HTMLInputElement &&
+        carnet instanceof HTMLInputElement &&
+        carrera instanceof HTMLInputElement &&
+        telefono instanceof HTMLInputElement
+      ) {
+        cum.value = perfil.cum ?? "";
+        carnet.value = perfil.carnet ?? "";
+        carrera.value = perfil.carrera ?? "";
+        telefono.value = perfil.telefono ?? "";
+      }
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgEl?.classList.add("hidden");
+      errEl?.classList.add("hidden");
+      const user = auth.currentUser;
+      if (!user) return;
+      const cum = document.querySelector("#cum");
+      const carnet = document.querySelector("#carnet");
+      const carrera = document.querySelector("#carrera");
+      const telefono = document.querySelector("#telefono");
+      if (
+        !(cum instanceof HTMLInputElement) ||
+        !(carnet instanceof HTMLInputElement) ||
+        !(carrera instanceof HTMLInputElement) ||
+        !(telefono instanceof HTMLInputElement)
+      ) {
+        return;
+      }
+      try {
+        await actualizarDatosPersonales(user.uid, {
+          cum: cum.value,
+          carnet: carnet.value,
+          carrera: carrera.value,
+          telefono: telefono.value,
+        });
+        msgEl?.classList.remove("hidden");
+        if (msgEl) msgEl.textContent = "Datos guardados correctamente.";
+      } catch (err) {
+        errEl?.classList.remove("hidden");
+        if (errEl) errEl.textContent = err instanceof Error ? err.message : "No se pudo guardar.";
+      }
+    });
+  </script>
+</BaseLayout>

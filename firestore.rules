@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function perfilData(uid) {
+      return get(/databases/$(database)/documents/perfiles/$(uid)).data;
+    }
+    function esSuperAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/perfiles/$(request.auth.uid))
+        && perfilData(request.auth.uid).rol == 'superadmin';
+    }
+
+    match /perfiles/{userId} {
+      allow read: if request.auth != null
+        && (request.auth.uid == userId || esSuperAdmin());
+
+      // Registro público (solo alumno, propio uid)
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.rol == 'alumno';
+
+      // Superadmin crea cuenta administrativo (uid del nuevo usuario)
+      allow create: if esSuperAdmin()
+        && request.resource.data.rol == 'administrativo';
+
+      // Superadmin puede editar cualquier perfil
+      allow update: if esSuperAdmin();
+
+      // Usuario edita su perfil sin cambiar rol
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.rol == resource.data.rol;
+
+      // Ascenso inicial a superadmin (solo si sigue siendo alumno y el correo del doc coincide con Auth)
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && resource.data.rol == 'alumno'
+        && request.resource.data.rol == 'superadmin'
+        && request.auth.token.email == resource.data.email;
+    }
+  }
+}

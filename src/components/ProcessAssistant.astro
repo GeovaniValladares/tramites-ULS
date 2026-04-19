@@ -1,0 +1,113 @@
+---
+import favicon from "../assets/favicon.png";
+
+interface Props {
+  processName: string;
+  questions: string[];
+}
+
+const { processName, questions } = Astro.props;
+const panelId = `assistant-${processName.toLowerCase().replace(/\s+/g, "-")}`;
+---
+
+<section id="asistente" class="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-5" data-process-name={processName}>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-semibold text-sky-900">Asistente IA ULS</h2>
+      <p class="text-sm text-sky-800">¿Necesitas ayuda con {processName}? Preguntame algo y te guio paso a paso.</p>
+    </div>
+    <button
+      type="button"
+      class="assistant-toggle inline-flex items-center gap-2 rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500"
+      data-target={panelId}
+    >
+      <img src={favicon.src} alt="Asistente" class="h-5 w-5 rounded-full border border-white/60 bg-white object-cover" />
+      ¿Necesitas ayuda?
+    </button>
+  </div>
+
+  <div id={panelId} class="assistant-panel mt-4 hidden rounded-xl border border-sky-200 bg-white p-4">
+    <p class="text-sm font-semibold text-slate-900">Preguntame algo</p>
+    <div class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+      <p class="assistant-response">
+        Hola, soy tu asistente de Tramites ULS. Te ayudo a entender este proceso y los documentos necesarios.
+      </p>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {
+        questions.map((question) => (
+          <button
+            type="button"
+            class="assistant-question rounded-full border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:border-sky-500 hover:text-sky-700"
+            data-question={question}
+          >
+            {question}
+          </button>
+        ))
+      }
+    </div>
+    <div class="mt-4 flex gap-2">
+      <input
+        class="assistant-input min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"
+        type="text"
+        placeholder="Escribe tu duda del proceso..."
+      />
+      <button
+        type="button"
+        class="assistant-send rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500"
+      >
+        Enviar
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // @ts-nocheck
+  const root = document.currentScript?.parentElement;
+  if (!root) {
+    // no-op
+  } else {
+    const processName = root.getAttribute("data-process-name") ?? "este proceso";
+    const toggle = root.querySelector(".assistant-toggle");
+    const questions = root.querySelectorAll(".assistant-question");
+    const inputEl = /** @type {HTMLInputElement | null} */ (root.querySelector(".assistant-input"));
+    const sendBtn = root.querySelector(".assistant-send");
+    const response = root.querySelector(".assistant-response");
+
+    toggle?.addEventListener("click", () => {
+      const target = toggle.getAttribute("data-target");
+      const panel = target ? root.querySelector(`#${target}`) : null;
+      panel?.classList.toggle("hidden");
+    });
+
+    questions.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.getAttribute("data-question");
+        if (text && response) {
+          response.textContent = `Entendido: "${text}". Te explico este punto del tramite ${processName} y que documento te recomiendo preparar.`;
+        }
+      });
+    });
+
+    const sendQuestion = () => {
+      if (!inputEl || !response) return;
+      // @ts-ignore runtime element is input
+      const value = inputEl.value.trim();
+      if (!value) return;
+      response.textContent = `Buena pregunta: "${value}". Te doy una guia clara para ${processName} y si quieres te detallo requisitos uno por uno.`;
+      // @ts-ignore runtime element is input
+      inputEl.value = "";
+    };
+
+    sendBtn?.addEventListener("click", sendQuestion);
+    inputEl?.addEventListener("keydown", (event) => {
+      // @ts-ignore keyboard event on input
+      const keyEvent = /** @type {KeyboardEvent} */ (event);
+      if (keyEvent.key === "Enter") {
+        event.preventDefault();
+        sendQuestion();
+      }
+    });
+  }
+</script>

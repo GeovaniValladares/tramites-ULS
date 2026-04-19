@@ -1,0 +1,126 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import AsistenteEstatico from "../components/AsistenteEstatico.astro";
+import bannerUls from "../assets/banner-uls.png";
+
+const faqs = [
+  {
+    q: "¿Qué es el CUM y dónde lo veo?",
+    a: "Es tu promedio acumulado de calificaciones. Lo consultas en el portal estudiantil o en registro académico; lo pediremos al iniciar ciertos trámites.",
+  },
+  {
+    q: "¿Puedo hacer un trámite sin iniciar sesión?",
+    a: "Puedes leer las dudas frecuentes y usar el asistente IA en esta página. Para iniciar o enviar un proceso formal necesitas cuenta y datos verificados.",
+  },
+  {
+    q: "¿Cuánto tarda un retiro de asignatura?",
+    a: "Depende del calendario oficial y de la revisión de tu facultad. El sistema te mostrará etapas cuando esté conectado al seguimiento.",
+  },
+  {
+    q: "¿La orientación en línea reemplaza a registro o decanato?",
+    a: "No. La información aquí es orientativa; las resoluciones oficiales las emiten las instancias autorizadas de la ULS.",
+  },
+];
+---
+
+<BaseLayout title="Trámites ULS | Portal estudiantil">
+  <SiteHeader />
+  <main class="pb-24">
+    <section class="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-14 pb-8 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Portal estudiantil</p>
+        <h1 class="mt-3 text-4xl font-semibold leading-tight text-slate-900 sm:text-5xl">
+          Trámites digitales, orientación y seguimiento en un solo portal
+        </h1>
+        <p class="mt-4 max-w-xl text-base text-slate-600">
+          Consulta requisitos, revisa dudas frecuentes y conversa con el asistente IA. Para
+          <strong class="font-semibold text-slate-800">enviar solicitudes</strong> y registrar datos académicos (CUM, carné,
+          carrera), utiliza tu cuenta institucional.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a
+            href="#asistente"
+            class="rounded-full bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500"
+          >
+            Hablar con el asistente IA
+          </a>
+          <a
+            href="#faq"
+            class="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-500 hover:text-sky-700"
+          >
+            Dudas frecuentes
+          </a>
+        </div>
+      </div>
+
+      <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm">
+        <div>
+          <img
+            src={bannerUls.src}
+            alt="Trámites digitales — Universidad Luterana Salvadoreña"
+            class="mb-4 h-auto w-full rounded-xl border border-slate-200/90 bg-white object-cover object-center shadow-sm"
+            loading="eager"
+          />
+          <p class="text-xs uppercase tracking-[0.18em] text-emerald-700">Flujo claro</p>
+          <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+            <li>Conversa con el <span class="font-medium">asistente IA</span> más abajo (sin iniciar sesión).</li>
+            <li>
+              Usa <span class="font-medium">Iniciar sesión</span> en la parte superior o regístrate para abrir procesos.
+            </li>
+            <li>Completa CUM, carné y datos en <span class="font-medium">Mis datos</span>.</li>
+            <li>Elige un trámite y sigue los pasos guiados.</li>
+          </ol>
+        </div>
+        <a
+          href="#beneficios"
+          class="mt-6 inline-block text-sm font-semibold text-sky-700 hover:text-sky-600"
+        >
+          Ver beneficios del portal →
+        </a>
+      </article>
+    </section>
+
+    <section id="faq" class="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-semibold text-slate-900">Dudas básicas</h2>
+      <p class="mt-1 max-w-2xl text-sm text-slate-600">
+        Respuestas cortas antes de pasar al asistente o a un trámite concreto.
+      </p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2">
+        {
+          faqs.map((item) => (
+            <details class="group rounded-xl border border-slate-200 bg-white p-4 shadow-sm open:border-sky-300 open:shadow-md">
+              <summary class="cursor-pointer list-none text-sm font-semibold text-slate-900 after:ml-2 after:text-sky-600 after:content-['+'] group-open:after:content-['−']">
+                {item.q}
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <AsistenteEstatico tituloSeccion="Conversación con el asistente IA" />
+
+    <section id="beneficios" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <h2 class="text-xl font-semibold text-slate-900">Beneficios</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          [
+            { t: "Orientación guiada", d: "Ejemplos de respuestas según tipo de trámite o consulta." },
+            { t: "Un solo acceso", d: "Misma cuenta para procesos y seguimiento." },
+            { t: "Datos en un lugar", d: "CUM y carné listos para no repetirlos en cada solicitud." },
+            { t: "Menos idas y vueltas", d: "Checklist y requisitos antes de enviar." },
+          ].map((item) => (
+            <article class="rounded-xl border border-slate-200 bg-white/90 p-4 shadow-sm">
+              <p class="text-sm font-semibold text-slate-900">{item.t}</p>
+              <p class="mt-1 text-sm text-slate-600">{item.d}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

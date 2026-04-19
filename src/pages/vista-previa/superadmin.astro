@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Superadministración | Trámites ULS">
+  <SiteHeader />
+  <main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Administración del sistema</p>
+    <h1 class="mt-2 text-3xl font-semibold text-slate-900">Lic. Ana Lucía Guevara de Palma</h1>
+    <p class="mt-1 text-sm text-slate-600">Rol: superadministradora · Proyecto Trámites ULS</p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Usuarios activos</p>
+        <p class="mt-2 text-3xl font-semibold text-slate-900">2.847</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Perfiles administrativos</p>
+        <p class="mt-2 text-3xl font-semibold text-sky-700">34</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Última regla publicada</p>
+        <p class="mt-2 text-sm font-medium text-slate-800">Firestore · 08/04/2026 14:32</p>
+      </div>
+    </div>
+
+    <section class="mt-10">
+      <h2 class="text-lg font-semibold text-slate-900">Directorio de cuentas (extracto)</h2>
+      <p class="mt-1 text-sm text-slate-600">Vista resumida para supervisión; la edición se habilitará con permisos reales.</p>
+      <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <tr>
+              <th class="px-4 py-3">Nombre</th>
+              <th class="px-4 py-3">Correo institucional</th>
+              <th class="px-4 py-3">Rol</th>
+              <th class="px-4 py-3">Último acceso</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-4 py-3 font-medium text-slate-900">Lic. Ana Lucía Guevara de Palma</td>
+              <td class="px-4 py-3 text-slate-700">a.guevara@uls.edu.sv</td>
+              <td class="px-4 py-3"><span class="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-900">Superadmin</span></td>
+              <td class="px-4 py-3 text-slate-600">Hoy 09:18</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3">Carlos Alberto Méndez Rivas</td>
+              <td class="px-4 py-3 text-slate-700">c.mendez@uls.edu.sv</td>
+              <td class="px-4 py-3"><span class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-900">Administrativo</span></td>
+              <td class="px-4 py-3 text-slate-600">Hoy 08:55</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3">María Elena Vásquez de Henríquez</td>
+              <td class="px-4 py-3 text-slate-700">m.vasquez22@uls.edu.sv</td>
+              <td class="px-4 py-3"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800">Estudiante</span></td>
+              <td class="px-4 py-3 text-slate-600">Ayer 19:40</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-slate-50/80 p-5">
+      <h2 class="text-sm font-semibold text-slate-900">Operaciones típicas</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+        <li>Alta de cuentas de personal administrativo</li>
+        <li>Revisión de perfiles y consistencia de datos con registro académico</li>
+        <li>Despliegue coordinado de reglas de seguridad y entornos</li>
+      </ul>
+    </section>
+
+    <p class="mt-10 text-sm text-slate-500">
+      <a href="/" class="font-medium text-sky-700 hover:text-sky-600">← Volver al inicio</a>
+    </p>
+  </main>
+  <SiteFooter />
+</BaseLayout>

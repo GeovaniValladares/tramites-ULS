@@ -1,0 +1,29 @@
+---
+/**
+ * Aviso para alumnos con CUM/carnet pendientes (solo en rutas de proceso).
+ */
+---
+
+<div id="alumno-datos-banner" class="mb-6 hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+  <p class="font-semibold">Completa tus datos académicos</p>
+  <p class="mt-1 text-amber-900/90">
+    Para enviar solicitudes necesitamos tu CUM y carné. Tómate un minuto en
+    <a href="/alumno/datos" class="font-semibold text-amber-950 underline hover:no-underline">Mis datos</a>.
+  </p>
+</div>
+
+<script>
+  import { onAuthStateChanged } from "firebase/auth";
+  import { auth } from "../lib/firebase";
+  import { obtenerPerfil, perfilNecesitaDatosAcademicos } from "../lib/auth-helpers";
+
+  const banner = document.getElementById("alumno-datos-banner");
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user || !banner) return;
+    const perfil = await obtenerPerfil(user.uid);
+    if (perfil && perfilNecesitaDatosAcademicos(perfil)) {
+      banner.classList.remove("hidden");
+    }
+  });
+</script>

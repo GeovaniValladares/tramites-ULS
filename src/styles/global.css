@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css?family=Nunito:200,600");
+@import "tailwindcss";
+
+:root {
+  --text-color: #0f172a;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+body {
+  background:
+    radial-gradient(circle at top, rgba(14, 165, 233, 0.12), transparent 42%),
+    radial-gradient(circle at 80% 10%, rgba(250, 204, 21, 0.14), transparent 34%),
+    #f8fafc;
+  color: var(--text-color);
+  font-family: "Nunito", sans-serif;
+  font-weight: 400;
+}
+
+/* Contenido principal crece y el footer queda abajo con espacio en blanco si la página es corta */
+body > main {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+body > .auth-gate-root {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+
+.auth-gate-root .auth-gate-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-gate-root .auth-gate-body > main {
+  flex: 1 1 auto;
+}

@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Panel alumno | Tramites ULS">
+  <SiteHeader />
+  <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Panel estudiante</p>
+    <h1 id="alumno-titulo" class="mt-2 text-3xl font-semibold text-slate-900">Cargando...</h1>
+    <p class="mt-2 text-sm text-slate-600">Trámites, solicitudes y estado de tus gestiones.</p>
+
+    <div
+      id="alumno-datos-alerta"
+      class="mt-6 hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+    >
+      <p class="font-semibold">Completa tus datos académicos</p>
+      <p class="mt-1">
+        Necesitamos CUM y carné para tus solicitudes.
+        <a href="/alumno/datos" class="font-semibold underline hover:no-underline">Ir a Mis datos</a>
+      </p>
+    </div>
+
+    <section class="mt-8 grid gap-4 sm:grid-cols-2">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Mis datos</h2>
+        <p class="mt-2 text-sm text-slate-600">CUM, carné, carrera y contacto para trámites.</p>
+        <a href="/alumno/datos" class="mt-3 inline-block text-sm font-semibold text-sky-700 hover:text-sky-600"
+          >Editar datos →</a
+        >
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Mis trámites</h2>
+        <p class="mt-2 text-sm text-slate-600">Aquí verás el listado cuando conectemos expedientes en Firestore.</p>
+        <a href="/procesos" class="mt-3 inline-block text-sm font-semibold text-sky-700 hover:text-sky-600"
+          >Ir a procesos →</a
+        >
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
+        <h2 class="text-lg font-semibold text-slate-900">Avisos</h2>
+        <p class="mt-2 text-sm text-slate-600">Periodos de inscripción y fechas límite (próximamente).</p>
+      </article>
+    </section>
+
+    <button
+      id="btn-logout-alumno"
+      type="button"
+      class="mt-8 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+    >
+      Cerrar sesión
+    </button>
+  </main>
+  <SiteFooter />
+
+  <script>
+    import { onAuthStateChanged } from "firebase/auth";
+    import { auth } from "../../lib/firebase";
+    import { cerrarSesion, obtenerPerfil, perfilNecesitaDatosAcademicos, requiereVerificarCorreo } from "../../lib/auth-helpers";
+    import { defaultPanelAfterLogin } from "../../lib/redirect";
+
+    const titulo = document.getElementById("alumno-titulo");
+    const alerta = document.getElementById("alumno-datos-alerta");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/login?redirect=/alumno";
+        return;
+      }
+      if (requiereVerificarCorreo(user)) {
+        window.location.href = "/verificar-correo";
+        return;
+      }
+      const perfil = await obtenerPerfil(user.uid);
+      if (!perfil) {
+        window.location.href = "/registro";
+        return;
+      }
+      if (perfil.rol !== "alumno") {
+        window.location.href = defaultPanelAfterLogin(perfil.rol);
+        return;
+      }
+      if (titulo) titulo.textContent = `Hola, ${perfil.nombre}`;
+      if (perfilNecesitaDatosAcademicos(perfil)) {
+        alerta?.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-logout-alumno")?.addEventListener("click", async () => {
+      await cerrarSesion();
+      window.location.href = "/login";
+    });
+  </script>
+</BaseLayout>

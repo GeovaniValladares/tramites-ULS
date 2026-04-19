@@ -1,0 +1,212 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Usuarios | Superadmin">
+  <SiteHeader />
+  <main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Superadmin</p>
+    <h1 class="mt-2 text-3xl font-semibold text-slate-900">Usuarios</h1>
+    <p class="mt-2 text-sm text-slate-600">Editar perfiles en Firestore. El alta de administrativo crea cuenta y envía verificación de correo.</p>
+
+    <p id="usuarios-error" class="mt-4 hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"></p>
+    <p id="usuarios-ok" class="mt-4 hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900"></p>
+
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Nuevo usuario administrativo</h2>
+      <p class="mt-1 text-sm text-slate-600">Solo el superadmin puede crear este rol. No cerrará tu sesión.</p>
+      <form id="form-nuevo-adm" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="nuevo-nombre" class="block text-xs font-medium text-slate-600">Nombre</label>
+          <input
+            id="nuevo-nombre"
+            type="text"
+            required
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label for="nuevo-email" class="block text-xs font-medium text-slate-600">Correo</label>
+          <input id="nuevo-email" type="email" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="nuevo-pass" class="block text-xs font-medium text-slate-600">Contraseña inicial</label>
+          <input
+            id="nuevo-pass"
+            type="password"
+            required
+            minlength="6"
+            autocomplete="new-password"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div class="flex items-end">
+          <button
+            type="submit"
+            class="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white hover:bg-sky-500"
+          >
+            Crear administrativo
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <tr>
+            <th class="px-4 py-3">Nombre</th>
+            <th class="px-4 py-3">Correo (perfil)</th>
+            <th class="px-4 py-3">Rol</th>
+            <th class="px-4 py-3">UID</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody id="usuarios-tbody" class="divide-y divide-slate-100">
+          <tr>
+            <td colspan="5" class="px-4 py-6 text-center text-slate-500">Cargando…</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <p class="mt-6 text-sm text-slate-600">
+      <a href="/superadmin" class="font-semibold text-sky-700 hover:text-sky-600">← Volver al panel</a>
+    </p>
+  </main>
+  <SiteFooter />
+
+  <script>
+    import { onAuthStateChanged } from "firebase/auth";
+    import { auth } from "../../lib/firebase";
+    import {
+      actualizarPerfilUsuarioPorSuperadmin,
+      crearUsuarioAdministrativo,
+      listarPerfilesConId,
+      mensajeErrorAuth,
+      mensajeErrorFirestore,
+      obtenerPerfil,
+      requiereVerificarCorreo,
+    } from "../../lib/auth-helpers";
+    import type { PerfilConId } from "../../lib/auth-helpers";
+    import { defaultPanelAfterLogin } from "../../lib/redirect";
+
+    const errEl = document.getElementById("usuarios-error");
+    const okEl = document.getElementById("usuarios-ok");
+    const tbody = document.getElementById("usuarios-tbody");
+
+    function showErr(msg: string) {
+      errEl?.classList.remove("hidden");
+      if (errEl) errEl.textContent = msg;
+      okEl?.classList.add("hidden");
+    }
+    function showOk(msg: string) {
+      okEl?.classList.remove("hidden");
+      if (okEl) okEl.textContent = msg;
+      errEl?.classList.add("hidden");
+    }
+    function clearFlash() {
+      errEl?.classList.add("hidden");
+      okEl?.classList.add("hidden");
+    }
+
+    function escapeHtml(s: string): string {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function filaUsuario(p: PerfilConId): string {
+      const esSuper = p.rol === "superadmin";
+      const rolOptions = esSuper
+        ? `<span class="text-slate-700">superadmin</span><input type="hidden" class="inp-rol" value="superadmin" data-locked="1" />`
+        : `<select class="inp-rol rounded border border-slate-300 px-2 py-1 text-sm">
+            <option value="alumno"${p.rol === "alumno" ? " selected" : ""}>alumno</option>
+            <option value="administrativo"${p.rol === "administrativo" ? " selected" : ""}>administrativo</option>
+          </select>`;
+      return `<tr data-uid="${escapeHtml(p._uid)}" class="hover:bg-slate-50/80">
+        <td class="px-4 py-3"><input type="text" class="inp-nombre w-full min-w-[8rem] rounded border border-slate-300 px-2 py-1 text-sm" value="${escapeHtml(p.nombre)}" /></td>
+        <td class="px-4 py-3"><input type="email" class="inp-email w-full min-w-[10rem] rounded border border-slate-300 px-2 py-1 text-sm" value="${escapeHtml(p.email)}" /></td>
+        <td class="px-4 py-3">${rolOptions}</td>
+        <td class="px-4 py-3 font-mono text-xs text-slate-500">${escapeHtml(p._uid.slice(0, 12))}…</td>
+        <td class="px-4 py-3"><button type="button" class="btn-guardar rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Guardar</button></td>
+      </tr>`;
+    }
+
+    async function cargarTabla() {
+      if (!tbody) return;
+      try {
+        const lista = await listarPerfilesConId();
+        lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+        tbody.innerHTML = lista.map((p) => filaUsuario(p)).join("");
+        tbody.querySelectorAll("tr[data-uid]").forEach((row) => {
+          row.querySelector(".btn-guardar")?.addEventListener("click", async () => {
+            const uid = row.getAttribute("data-uid");
+            if (!uid) return;
+            const nombre = row.querySelector<HTMLInputElement>(".inp-nombre")?.value ?? "";
+            const email = row.querySelector<HTMLInputElement>(".inp-email")?.value ?? "";
+            const rolEl = row.querySelector<HTMLSelectElement | HTMLInputElement>(".inp-rol");
+            let rol: "alumno" | "administrativo" | "superadmin" | undefined;
+            if (rolEl instanceof HTMLSelectElement) {
+              rol = rolEl.value as "alumno" | "administrativo";
+            } else if (rolEl instanceof HTMLInputElement && rolEl.dataset.locked === "1") {
+              rol = "superadmin";
+            }
+            clearFlash();
+            try {
+              await actualizarPerfilUsuarioPorSuperadmin(uid, { nombre, email, rol });
+              showOk("Perfil actualizado.");
+            } catch (e) {
+              showErr(mensajeErrorFirestore(e));
+            }
+          });
+        });
+      } catch (e) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-red-600">${escapeHtml(mensajeErrorFirestore(e))}</td></tr>`;
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/login?redirect=/superadmin/usuarios";
+        return;
+      }
+      if (requiereVerificarCorreo(user)) {
+        window.location.href = "/verificar-correo";
+        return;
+      }
+      const perfil = await obtenerPerfil(user.uid);
+      if (!perfil) {
+        window.location.href = "/registro";
+        return;
+      }
+      if (perfil.rol !== "superadmin") {
+        window.location.href = defaultPanelAfterLogin(perfil.rol);
+        return;
+      }
+      await cargarTabla();
+    });
+
+    document.getElementById("form-nuevo-adm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const n = document.querySelector<HTMLInputElement>("#nuevo-nombre");
+      const em = document.querySelector<HTMLInputElement>("#nuevo-email");
+      const pw = document.querySelector<HTMLInputElement>("#nuevo-pass");
+      if (!n || !em || !pw) return;
+      clearFlash();
+      try {
+        await crearUsuarioAdministrativo(em.value, pw.value, n.value);
+        showOk("Usuario administrativo creado. Se envió correo de verificación.");
+        n.value = "";
+        em.value = "";
+        pw.value = "";
+        const u = auth.currentUser;
+        if (u) await cargarTabla();
+      } catch (err) {
+        showErr(mensajeErrorAuth(err));
+      }
+    });
+  </script>
+</BaseLayout>

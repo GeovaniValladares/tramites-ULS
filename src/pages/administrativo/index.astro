@@ -1,0 +1,69 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout title="Panel administrativo | Tramites ULS">
+  <SiteHeader />
+  <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-sky-700">Personal administrativo</p>
+    <h1 id="adm-titulo" class="mt-2 text-3xl font-semibold text-slate-900">Cargando...</h1>
+    <p class="mt-2 text-sm text-slate-600">Gestión de solicitudes, revisión y reportes.</p>
+
+    <section class="mt-8 grid gap-4 sm:grid-cols-2">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Bandeja de trámites</h2>
+        <p class="mt-2 text-sm text-slate-600">Cola de solicitudes (cuando conectemos colecciones en Firestore).</p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Estadísticas</h2>
+        <p class="mt-2 text-sm text-slate-600">Resumen operativo (próximamente).</p>
+      </article>
+    </section>
+
+    <button
+      id="btn-logout-adm"
+      type="button"
+      class="mt-8 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+    >
+      Cerrar sesión
+    </button>
+  </main>
+  <SiteFooter />
+
+  <script>
+    import { onAuthStateChanged } from "firebase/auth";
+    import { auth } from "../../lib/firebase";
+    import { cerrarSesion, obtenerPerfil, requiereVerificarCorreo } from "../../lib/auth-helpers";
+    import { defaultPanelAfterLogin } from "../../lib/redirect";
+
+    const titulo = document.getElementById("adm-titulo");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/login?redirect=/administrativo";
+        return;
+      }
+      if (requiereVerificarCorreo(user)) {
+        window.location.href = "/verificar-correo";
+        return;
+      }
+      const perfil = await obtenerPerfil(user.uid);
+      if (!perfil) {
+        window.location.href = "/registro";
+        return;
+      }
+      if (perfil.rol !== "administrativo") {
+        window.location.href = defaultPanelAfterLogin(perfil.rol);
+        return;
+      }
+      if (titulo) titulo.textContent = `Hola, ${perfil.nombre}`;
+    });
+
+    document.getElementById("btn-logout-adm")?.addEventListener("click", async () => {
+      await cerrarSesion();
+      window.location.href = "/login";
+    });
+  </script>
+</BaseLayout>
